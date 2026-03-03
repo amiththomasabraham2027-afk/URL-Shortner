@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5">
+          <div class="text-center mb-4">
+            <span class="display-5">🔗</span>
+            <h2 class="fw-bold mt-2">Sign In</h2>
+            <p class="text-muted">Welcome back to QuickLink</p>
+          </div>
+
+          <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.email.label(class="form-label fw-semibold") }}
+              {{ form.email(class="form-control" +
+                 (' is-invalid' if form.email.errors else '')) }}
+              {% for e in form.email.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.password.label(class="form-label fw-semibold") }}
+              <div class="input-group">
+                {{ form.password(class="form-control" +
+                   (' is-invalid' if form.password.errors else ''),
+                   id="loginPassword") }}
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="togglePwd('loginPassword', this)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                {% for e in form.password.errors %}
+                  <div class="invalid-feedback">{{ e }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="mb-4 d-flex align-items-center justify-content-between">
+              <div class="form-check">
+                {{ form.remember(class="form-check-input") }}
+                {{ form.remember.label(class="form-check-label text-muted") }}
+              </div>
+            </div>
+
+            {{ form.submit(class="btn btn-primary w-100 btn-lg") }}
+          </form>
+
+          <hr class="my-4"/>
+          <p class="text-center text-muted mb-0">
+            Don't have an account?
+            <a href="{{ url_for('auth.register') }}" class="fw-bold text-primary">
+              Sign up free
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

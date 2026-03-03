@@ -1,0 +1,115 @@
+/* ── QuickLink – main.css ──────────────────────────────────────────────────── */
+
+/* ── Reset / base ────────────────────────────────────────────────────── */
+:root {
+  --ql-primary:    #0d6efd;
+  --ql-hero-from:  #0d6efd;
+  --ql-hero-to:    #6f42c1;
+  --ql-radius-lg:  1rem;
+  --transition:    0.25s ease;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+main { flex: 1; }
+
+/* ── Navbar ───────────────────────────────────────────────────────────────── */
+.navbar {
+  backdrop-filter: blur(8px);
+}
+.navbar-brand { letter-spacing: -0.5px; }
+
+/* ── Hero Section ─────────────────────────────────────────────────────────── */
+.hero-section {
+  background: linear-gradient(135deg, var(--ql-hero-from) 0%, var(--ql-hero-to) 100%);
+  min-height: 460px;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.card {
+  transition: transform var(--transition), box-shadow var(--transition);
+
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12) !important;
+}
+
+.rounded-4 { border-radius: var(--ql-radius-lg) !important; }
+
+/* ── Form tweaks ──────────────────────────────────────────────────────────── */
+.form-control:focus {
+  border-color: var(--ql-primary);
+  box-shadow: 0 0 0 0.2rem rgba(13,110,253,.25);
+}
+
+/* ── Badge pill ───────────────────────────────────────────────────────────── */
+.badge { font-weight: 500; }
+
+/* ── Dashboard sidebar stat ───────────────────────────────────────────────── */
+.stat-icon-wrap {
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+}
+
+/* ── Table ────────────────────────────────────────────────────────────────── */
+.table th { font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+
+/* ── Toast container ──────────────────────────────────────────────────────── */
+#toastContainer {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+.ql-toast {
+  min-width: 220px;
+  padding: .75rem 1.25rem;
+  border-radius: .5rem;
+  color: #fff;
+  font-size: .9rem;
+  animation: slideIn .3s ease;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15);
+}
+.ql-toast.success { background: #198754; }
+.ql-toast.danger  { background: #dc3545; }
+.ql-toast.info    { background: #0dcaf0; color: #000; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Dark mode overrides ──────────────────────────────────────────────────── */
+[data-bs-theme="dark"] {
+  --bs-body-bg: #121212;
+  --bs-body-color: #e0e0e0;
+}
+[data-bs-theme="dark"] .card { background-color: #1e1e1e; border-color: #333; }
+[data-bs-theme="dark"] .table { color: #e0e0e0; }
+[data-bs-theme="dark"] .table-light { background-color: #2a2a2a !important; color: #ccc; }
+[data-bs-theme="dark"] .form-control { background-color: #2a2a2a; color: #e0e0e0; border-color: #444; }
+[data-bs-theme="dark"] .hero-section { background: linear-gradient(135deg, #1a3a6e 0%, #3d1a6e 100%); }
+[data-bs-theme="dark"] .bg-light { background-color: #1a1a1a !important; }
+[data-bs-theme="dark"] .footer  { background-color: #0d0d0d !important; }
+
+/* ── Progress bar ─────────────────────────────────────────────────────────── */
+.progress { background-color: #e9ecef; }
+[data-bs-theme="dark"] .progress { background-color: #333; }
+
+/* ── Responsive tweaks ────────────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .hero-section { min-height: auto; }
+  .display-4 { font-size: 2rem; }
+  .btn-group-sm > .btn { padding: .2rem .4rem; font-size: .75rem; }
+}

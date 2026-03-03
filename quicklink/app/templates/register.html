@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5">
+          <div class="text-center mb-4">
+            <span class="display-5">🚀</span>
+            <h2 class="fw-bold mt-2">Create Account</h2>
+            <p class="text-muted">Start shortening URLs for free</p>
+          </div>
+
+          <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.username.label(class="form-label fw-semibold") }}
+              {{ form.username(class="form-control" +
+                 (' is-invalid' if form.username.errors else '')) }}
+              {% for e in form.username.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.email.label(class="form-label fw-semibold") }}
+              {{ form.email(class="form-control" +
+                 (' is-invalid' if form.email.errors else '')) }}
+              {% for e in form.email.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.password.label(class="form-label fw-semibold") }}
+              <div class="input-group">
+                {{ form.password(class="form-control" +
+                   (' is-invalid' if form.password.errors else ''),
+                   id="regPassword") }}
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="togglePwd('regPassword', this)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                {% for e in form.password.errors %}
+                  <div class="invalid-feedback">{{ e }}</div>
+                {% endfor %}
+              </div>
+              <!-- Strength bar -->
+              <div class="progress mt-2" style="height:6px">
+                <div class="progress-bar" id="strengthBar" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              {{ form.confirm.label(class="form-label fw-semibold") }}
+              <div class="input-group">
+                {{ form.confirm(class="form-control" +
+                   (' is-invalid' if form.confirm.errors else ''),
+                   id="confirmPassword") }}
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="togglePwd('confirmPassword', this)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                {% for e in form.confirm.errors %}
+                  <div class="invalid-feedback">{{ e }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            {{ form.submit(class="btn btn-primary w-100 btn-lg") }}
+          </form>
+
+          <hr class="my-4"/>
+          <p class="text-center text-muted mb-0">
+            Already have an account?
+            <a href="{{ url_for('auth.login') }}" class="fw-bold text-primary">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Password strength indicator
+document.getElementById('regPassword').addEventListener('input', function () {
+  const val = this.value;
+  const bar = document.getElementById('strengthBar');
+  let score = 0;
+  if (val.length >= 8)  score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const map = ['bg-danger','bg-warning','bg-info','bg-success'];
+  bar.style.width = (score * 25) + '%';
+  bar.className = 'progress-bar ' + (map[score - 1] || '');
+});
+</script>
+{% endblock %}

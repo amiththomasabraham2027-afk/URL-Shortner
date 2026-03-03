@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ── Hero Section ─────────────────────────────────────────────────────────── -->
+<section class="hero-section py-5">
+  <div class="container py-4">
+    <div class="row justify-content-center text-center mb-4">
+      <div class="col-lg-8">
+        <h1 class="display-4 fw-bold text-white mb-3">
+          Shorten. Share. <span class="text-warning">Track.</span>
+        </h1>
+        <p class="lead text-white-50">
+          Transform long, ugly URLs into clean short links with powerful analytics.
+          Free forever — no sign-up required for basic use.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Shorten Form Card ──────────────────────────────────────────────── -->
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card shadow-lg border-0 rounded-4">
+          <div class="card-body p-4">
+            <form method="POST" novalidate id="shortenForm">
+              {{ form.hidden_tag() }}
+
+              <!-- URL input -->
+              <div class="mb-3">
+                {{ form.original_url.label(class="form-label fw-semibold") }}
+                {{ form.original_url(class="form-control form-control-lg" +
+                   (' is-invalid' if form.original_url.errors else '')) }}
+                {% for e in form.original_url.errors %}
+                  <div class="invalid-feedback">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+              <!-- Advanced options collapse -->
+              <div class="mb-3">
+                <button class="btn btn-sm btn-outline-secondary" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#advancedOpts">
+                  <i class="bi bi-sliders"></i> Advanced options
+                </button>
+              </div>
+
+              <div class="collapse" id="advancedOpts">
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    {{ form.custom_alias.label(class="form-label") }}
+                    <div class="input-group">
+                      <span class="input-group-text text-muted small">.../</span>
+                      {{ form.custom_alias(class="form-control" +
+                         (' is-invalid' if form.custom_alias.errors else '')) }}
+                      {% for e in form.custom_alias.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    {{ form.title.label(class="form-label") }}
+                    {{ form.title(class="form-control") }}
+                  </div>
+                  <div class="col-md-6">
+                    {{ form.expires_at.label(class="form-label") }}
+                    {{ form.expires_at(class="form-control",
+                       type="datetime-local") }}
+                  </div>
+                  <div class="col-md-6">
+                    {{ form.password.label(class="form-label") }}
+                    {{ form.password(class="form-control",
+                       placeholder="Leave blank for no protection") }}
+                  </div>
+                </div>
+              </div>
+
+              {{ form.submit(class="btn btn-primary btn-lg w-100") }}
+            </form>
+          </div>
+        </div>
+
+        <!-- ── Result Card ──────────────────────────────────────────────────── -->
+        {% if short_url %}
+        <div class="card mt-4 border-success shadow-sm rounded-4" id="resultCard">
+          <div class="card-body p-4">
+            <h5 class="card-title text-success mb-3">
+              <i class="bi bi-check-circle-fill"></i> Your Short Link is Ready!
+            </h5>
+            <div class="input-group mb-3">
+              <input type="text" class="form-control form-control-lg fw-bold"
+                     id="shortUrlField" value="{{ short_url }}" readonly />
+              <button class="btn btn-outline-success" onclick="copyShortUrl()" title="Copy">
+                <i class="bi bi-clipboard"></i>
+              </button>
+              <a href="{{ short_url }}" target="_blank" class="btn btn-success" title="Open">
+                <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+            </div>
+            <!-- QR Code -->
+            {% set code = short_url.split('/')[-1] %}
+            <div class="text-center">
+              <img src="{{ url_for('main.qr_code', code=code) }}"
+                   alt="QR Code" class="img-fluid rounded" style="max-width:160px"/>
+              <div class="mt-2">
+                <a href="{{ url_for('main.qr_code', code=code) }}"
+                   download="{{ code }}-qr.png"
+                   class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-download"></i> Download QR
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature Highlights ────────────────────────────────────────────────────── -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center fw-bold mb-5">Everything you need</h2>
+    <div class="row g-4 text-center">
+      {% set features = [
+        ('link-45deg','bg-primary','Instant Shortening','Paste any URL and get a short link in milliseconds.'),
+        ('bar-chart-fill','bg-success','Smart Analytics','Track clicks, countries, devices, and browsers in real-time.'),
+        ('person-badge','bg-info','Custom Aliases','Create memorable branded links like /my-product.'),
+        ('shield-lock-fill','bg-warning','Password Protection','Secure your links with a password.'),
+        ('qr-code','bg-danger','QR Code Generation','Every link gets its own QR code instantly.'),
+        ('clock-history','bg-secondary','Link Expiry','Set expiration dates for time-sensitive campaigns.'),
+      ] %}
+      {% for icon, color, title, desc in features %}
+      <div class="col-md-4">
+        <div class="feature-card card h-100 border-0 shadow-sm rounded-4 p-4">
+          <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center
+                      text-white {{ color }}" style="width:56px;height:56px">
+            <i class="bi bi-{{ icon }} fs-4"></i>
+          </div>
+          <h5 class="fw-bold">{{ title }}</h5>
+          <p class="text-muted small">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyShortUrl() {
+  const el = document.getElementById('shortUrlField');
+  el.select();
+  navigator.clipboard.writeText(el.value).then(() => {
+    showToast('Copied to clipboard!', 'success');
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-0">
+        <i class="bi bi-speedometer2 text-primary"></i> Dashboard
+      </h2>
+      <p class="text-muted mb-0">Welcome back, <strong>{{ current_user.username }}</strong>!</p>
+    </div>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+      <i class="bi bi-plus-lg"></i> New Short Link
+    </a>
+  </div>
+
+  <!-- ── Stat Cards ───────────────────────────────────────────────────────── -->
+  <div class="row g-3 mb-4">
+    {% set stat_cards = [
+      ('Total Links', stats.total_links, 'link-45deg', 'primary'),
+      ('Total Clicks', stats.total_clicks, 'cursor-fill', 'success'),
+      ('Active Links', stats.active_links, 'check-circle-fill', 'info'),
+    ] %}
+    {% for label, val, icon, color in stat_cards %}
+    <div class="col-6 col-md-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-{{ color }} bg-opacity-15 p-3">
+            <i class="bi bi-{{ icon }} fs-4 text-{{ color }}"></i>
+          </div>
+          <div>
+            <div class="fs-2 fw-bold">{{ val }}</div>
+            <div class="text-muted small">{{ label }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Weekly clicks chart ──────────────────────────────────────────────── -->
+  <div class="row mb-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-header bg-transparent border-0 pt-4 px-4">
+          <h5 class="fw-bold mb-0"><i class="bi bi-graph-up text-primary"></i> Clicks – Last 7 Days</h5>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <canvas id="weeklyChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4 mt-3 mt-lg-0">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-header bg-transparent border-0 pt-4 px-4">
+          <h5 class="fw-bold mb-0"><i class="bi bi-trophy-fill text-warning"></i> Top Links</h5>
+        </div>
+        <div class="card-body px-4">
+          {% if stats.top_links %}
+            <ul class="list-unstyled mb-0">
+              {% for u in stats.top_links %}
+              <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div class="text-truncate me-2" style="max-width:180px">
+                  <a href="{{ url_for('main.analytics', code=u.short_code) }}"
+                     class="text-decoration-none fw-semibold text-primary">
+                    /{{ u.short_code }}
+                  </a>
+                  <div class="text-muted small text-truncate">{{ u.original_url }}</div>
+                </div>
+                <span class="badge bg-primary rounded-pill">{{ u.click_count }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted text-center mt-3">No clicks yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Links Table ──────────────────────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+      <h5 class="fw-bold mb-0"><i class="bi bi-list-ul text-primary"></i> All Links</h5>
+      <input type="text" id="linkSearch" class="form-control form-control-sm w-auto"
+             placeholder="Search…" oninput="filterLinks(this.value)"/>
+    </div>
+    <div class="card-body p-0">
+      {% if urls %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="linksTable">
+          <thead class="table-light">
+            <tr>
+              <th>Short Code</th>
+              <th>Original URL</th>
+              <th>Title</th>
+              <th class="text-center">Clicks</th>
+              <th class="text-center">Status</th>
+              <th>Created</th>
+              <th>Expires</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for url in urls %}
+            <tr>
+              <td>
+                <a href="{{ url_for('main.redirect_url', code=url.short_code) }}"
+                   target="_blank" class="fw-bold text-primary text-decoration-none">
+                  /{{ url.short_code }}
+                </a>
+                {% if url.is_password_protected %}
+                  <i class="bi bi-lock-fill text-warning ms-1" title="Password Protected"></i>
+                {% endif %}
+              </td>
+              <td class="text-truncate" style="max-width:220px">
+                <a href="{{ url.original_url }}" target="_blank"
+                   class="text-muted text-decoration-none small">{{ url.original_url }}</a>
+              </td>
+              <td class="text-muted small">{{ url.title or '—' }}</td>
+              <td class="text-center fw-bold">{{ url.click_count }}</td>
+              <td class="text-center">
+                {% if url.is_expired %}
+                  <span class="badge bg-danger">Expired</span>
+                {% elif url.is_active %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Disabled</span>
+                {% endif %}
+              </td>
+              <td class="text-muted small">{{ url.created_at.strftime('%b %d, %Y') }}</td>
+              <td class="text-muted small">
+                {{ url.expires_at.strftime('%b %d, %Y') if url.expires_at else '—' }}
+              </td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <!-- Copy -->
+                  <button class="btn btn-outline-secondary"
+                          onclick="copyText('{{ request.host_url }}{{ url.short_code }}')"
+                          title="Copy">
+                    <i class="bi bi-clipboard"></i>
+                  </button>
+                  <!-- QR -->
+                  <a href="{{ url_for('main.qr_code', code=url.short_code) }}"
+                     class="btn btn-outline-secondary" download title="QR Code">
+                    <i class="bi bi-qr-code"></i>
+                  </a>
+                  <!-- Analytics -->
+                  <a href="{{ url_for('main.analytics', code=url.short_code) }}"
+                     class="btn btn-outline-info" title="Analytics">
+                    <i class="bi bi-bar-chart-fill"></i>
+                  </a>
+                  <!-- Edit -->
+                  <a href="{{ url_for('main.edit_link', code=url.short_code) }}"
+                     class="btn btn-outline-primary" title="Edit">
+                    <i class="bi bi-pencil-fill"></i>
+                  </a>
+                  <!-- Toggle -->
+                  <form method="POST"
+                        action="{{ url_for('main.toggle_link', code=url.short_code) }}"
+                        class="d-inline">
+                    {{ csrf_token_input() }}
+                    <button type="submit"
+                            class="btn btn-outline-{{ 'warning' if url.is_active else 'success' }}"
+                            title="{{ 'Disable' if url.is_active else 'Enable' }}">
+                      <i class="bi bi-{{ 'pause-fill' if url.is_active else 'play-fill' }}"></i>
+                    </button>
+                  </form>
+                  <!-- Delete -->
+                  <form method="POST"
+                        action="{{ url_for('main.delete_link', code=url.short_code) }}"
+                        class="d-inline"
+                        onsubmit="return confirm('Delete /{{ url.short_code }}? This cannot be undone.')">
+                    {{ csrf_token_input() }}
+                    <button type="submit" class="btn btn-outline-danger" title="Delete">
+                      <i class="bi bi-trash-fill"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-inbox display-4"></i>
+          <p class="mt-3">You haven't created any links yet.</p>
+          <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+            Create your first link
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Weekly chart
+const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+new Chart(weeklyCtx, {
+  type: 'bar',
+  data: {
+    labels: {{ stats.week_labels | tojson }},
+    datasets: [{
+      label: 'Clicks',
+      data: {{ stats.week_data | tojson }},
+      backgroundColor: 'rgba(13,110,253,0.7)',
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+
+// Search filter
+function filterLinks(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('#linksTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}
