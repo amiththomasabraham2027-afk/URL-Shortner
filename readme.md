@@ -1,412 +1,220 @@
-📄 PRODUCT REQUIREMENTS DOCUMENT (PRD)
-Project Name: QuickLink – Smart URL Shortener
-1️⃣ Product Overview
-📌 Problem Statement
+# QuickLink – Smart URL Shortener
 
-Long URLs are difficult to share, unattractive, and hard to manage. Businesses and individuals require shorter, trackable, and customizable links that improve usability and analytics tracking.
+A full-featured URL shortening web application built with **Python / Flask**, featuring real-time analytics, user authentication, QR code generation, REST API, and a beautiful responsive dashboard.
 
-🎯 Objective
+---
 
-Develop a full-featured URL Shortener Web Application using Python that:
+## Features
 
-Converts long URLs into short links
+| Category | Details |
+|---|---|
+| **URL Shortening** | Random (base-62) or custom alias, URL validation, duplicate prevention |
+| **Analytics** | Clicks, country, device, browser, OS, referrer — daily chart (30 days) |
+| **Authentication** | Register / Login / Logout, bcrypt password hashing, Remember Me |
+| **Link Management** | Edit, delete, enable/disable, set expiry date, password protection |
+| **QR Codes** | Auto-generated PNG for every link; downloadable |
+| **REST API** | JWT-authenticated endpoints for all core operations |
+| **Admin Panel** | User management, global stats, URL oversight |
+| **Security** | CSRF protection, rate limiting, SQL injection prevention via ORM, HTTPS-ready |
+| **Dark Mode** | One-click theme toggle, preference persisted in `localStorage` |
 
-Supports custom aliases
+---
 
-Tracks analytics (clicks, location, device)
+## Tech Stack
 
-Includes user authentication
+- **Backend**: Python 3.11+, Flask 3, SQLAlchemy 2, Flask-Login, Flask-WTF, Flask-Limiter
+- **Database**: SQLite (dev) → PostgreSQL (prod)
+- **Frontend**: Bootstrap 5.3, Bootstrap Icons, Chart.js 4, Jinja2
+- **Libraries**: passlib (bcrypt), qrcode, user-agents, PyJWT, validators
 
-Provides a dashboard for link management
+---
 
-Ensures security and scalability
+## Quick Start
 
-2️⃣ Target Users
+### 1 — Clone & create virtual environment
 
-Students & developers
+```bash
+git clone https://github.com/yourname/quicklink.git
+cd quicklink
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS/Linux
+source .venv/bin/activate
+```
 
-Digital marketers
+### 2 — Install dependencies
 
-Businesses
+```bash
+pip install -r requirements.txt
+```
 
-Content creators
+### 3 — Configure environment
 
-Social media managers
+```bash
+cp .env.example .env
+# Edit .env — set SECRET_KEY and BASE_URL at minimum
+```
 
-3️⃣ Tech Stack
-Backend
+### 4 — Run
 
-Python 3.11+
+```bash
+python run.py
+```
 
-Flask / FastAPI
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
-SQLAlchemy (ORM)
+---
 
-SQLite (Development) → PostgreSQL (Production)
+## Environment Variables
 
-Frontend
+| Variable | Default | Description |
+|---|---|---|
+| `SECRET_KEY` | (required) | Flask secret key |
+| `JWT_SECRET_KEY` | same as SECRET_KEY | JWT signing key |
+| `DATABASE_URL` | SQLite | PostgreSQL URL for production |
+| `BASE_URL` | `http://127.0.0.1:5000` | Public base URL of your app |
+| `SHORT_CODE_LENGTH` | `6` | Length of auto-generated codes |
+| `FLASK_ENV` | `development` | `development` / `production` |
+| `PORT` | `5000` | Server port |
 
-HTML5, CSS3
+---
 
-Bootstrap / Tailwind
+## REST API
 
-Jinja2 Templates
+All write endpoints require a `Bearer` JWT token in the `Authorization` header.
 
-Additional Libraries
+### Get a token
+```
+POST /api/auth/token
+Content-Type: application/json
 
-pyshorteners (optional external API integration)
+{ "email": "user@example.com", "password": "secret" }
+```
 
-hashlib / uuid
+### Endpoints
 
-validators
-
-passlib (password hashing)
-
-python-dotenv
-
-geoip2 (for analytics)
-
-qrcode (QR generation)
-
-Deployment
-
-Docker (optional)
-
-Render / Railway / AWS / DigitalOcean
-
-4️⃣ Core Features
-🔗 4.1 URL Shortening
-
-Accept long URL
-
-Generate:
-
-Random short code (6–8 characters)
-
-Optional custom alias
-
-Validate URL format
-
-Prevent duplicate entries
-
-📊 4.2 Analytics Dashboard
-
-Track:
-
-Total clicks
-
-Click timestamp
-
-IP address
-
-Device type
-
-Browser
-
-Country (GeoIP)
-
-Display:
-
-Graphs (daily clicks)
-
-Top performing links
-
-👤 4.3 User Authentication
-
-Register
-
-Login / Logout
-
-Password hashing
-
-JWT (optional for API)
-
-Forgot password (optional advanced)
-
-🛠 4.4 Link Management
-
-Edit link
-
-Delete link
-
-Disable link
-
-Expiration date
-
-Set password protection
-
-QR code generation
-
-🔐 4.5 Security
-
-Rate limiting
-
-SQL injection prevention
-
-CSRF protection
-
-Input sanitization
-
-HTTPS enforcement
-
-Admin panel
-
-📱 4.6 API Support
-
-Provide REST API endpoints:
-
-Method	Endpoint	Description
-POST	/api/shorten	Create short URL
-GET	/api/{code}	Redirect
-GET	/api/stats/{code}	Analytics
-DELETE	/api/delete/{code}	Delete
-5️⃣ Functional Requirements
-FR1: URL Input
-
-User must input a valid URL
-
-System validates format
-
-If invalid → show error
-
-FR2: Short Code Generation
-
-Options:
-
-Random base62 encoding
-
-UUID-based
-
-Hash-based
-
-FR3: Redirection
-
-Accessing short URL → redirect (HTTP 302)
-
-Track click before redirect
-
-FR4: Database Storage
-Tables
-Users
-
-id
-
-username
-
-email
-
-password_hash
-
-created_at
-
-URLs
-
-id
-
-original_url
-
-short_code
-
-user_id (nullable)
-
-created_at
-
-expires_at
-
-click_count
-
-is_active
-
-Clicks
-
-id
-
-url_id
-
-timestamp
-
-ip_address
-
-country
-
-device
-
-browser
-
-6️⃣ Non-Functional Requirements
-
-Response time < 200ms
-
-99% uptime
-
-Secure password storage
-
-Scalable database design
-
-Clean UI
-
-RESTful architecture
-
-7️⃣ System Architecture
-User → Frontend → Flask App → Database
-                     ↓
-                Analytics Engine
-8️⃣ Folder Structure
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/shorten` | Optional | Create a short URL |
+| `GET` | `/api/<code>` | — | Redirect to original URL |
+| `GET` | `/api/stats/<code>` | Required | Get analytics JSON |
+| `DELETE` | `/api/delete/<code>` | Required | Delete a short URL |
+| `GET` | `/api/qr/<code>` | — | Download QR code PNG |
+
+#### POST /api/shorten – request body
+
+```json
+{
+  "url": "https://example.com/very/long/path",
+  "alias": "my-link",
+  "title": "My Campaign",
+  "expires_at": "2026-12-31T23:59:00",
+  "password": "optional-password"
+}
+```
+
+---
+
+## Project Structure
+
+```
 quicklink/
-│
 ├── app/
-│   ├── __init__.py
-│   ├── models.py
-│   ├── routes.py
-│   ├── auth.py
-│   ├── utils.py
-│   ├── analytics.py
-│   └── templates/
-│
+│   ├── __init__.py          # App factory
+│   ├── models.py            # SQLAlchemy models (User, URL, Click)
+│   ├── routes.py            # Main blueprint (home, redirect, dashboard, etc.)
+│   ├── auth.py              # Auth blueprint (register, login, logout)
+│   ├── api.py               # REST API blueprint
+│   ├── utils.py             # Short-code gen, QR, password helpers
+│   ├── analytics.py         # Click recording & stats aggregation
+│   └── templates/           # Jinja2 HTML templates
+│       ├── base.html
+│       ├── index.html
+│       ├── login.html
+│       ├── register.html
+│       ├── dashboard.html
+│       ├── analytics.html
+│       ├── admin.html
+│       ├── edit_link.html
+│       ├── protected.html
+│       ├── 404.html / 403.html / 410.html / 429.html
 ├── static/
-│   ├── css/
-│   └── js/
-│
+│   ├── css/main.css
+│   ├── js/main.js
+│   └── qrcodes/             # Auto-generated QR PNGs
 ├── migrations/
-├── config.py
-├── run.py
+├── config.py                # DevelopmentConfig / ProductionConfig
+├── run.py                   # Entry point
 ├── requirements.txt
-└── README.md
-9️⃣ User Flow
-Guest User
+├── Dockerfile
+└── .env.example
+```
 
-Visit homepage
+---
 
-Enter long URL
+## Database Schema
 
-Receive short link
+```
+users         – id, username, email, password_hash, is_admin, is_active, created_at
+urls          – id, original_url, short_code, title, user_id, created_at,
+               expires_at, click_count, is_active, password_hash
+clicks        – id, url_id, timestamp, ip_address, country, city,
+               device, browser, os, referrer
+```
 
-Copy/share
+---
 
-Registered User
+## Creating an Admin Account
 
-Login
+After registering normally, open a Flask shell:
 
-Create short link
+```bash
+flask shell
+```
 
-Access dashboard
+```python
+from app import db
+from app.models import User
+u = User.query.filter_by(email="you@example.com").first()
+u.is_admin = True
+db.session.commit()
+```
 
-View analytics
+---
 
-Manage links
+## Docker Deployment
 
-🔟 UI Pages Required
+```bash
+docker build -t quicklink .
+docker run -p 5000:5000 \
+  -e SECRET_KEY=your-secret \
+  -e BASE_URL=https://yourapp.com \
+  quicklink
+```
 
-Home Page
+---
 
-Login Page
+## Testing
 
-Register Page
+```bash
+pip install pytest pytest-flask
+pytest tests/
+```
 
-Dashboard
+---
 
-Analytics Page
+## Roadmap
 
-Admin Panel
+- [ ] Bulk CSV URL shortening
+- [ ] Custom domain support
+- [ ] Expiry reminder emails
+- [ ] AI-based malicious URL detection
+- [ ] Browser extension
+- [ ] Mobile app
 
-Error 404 Page
+---
 
-1️⃣1️⃣ Advanced Features (Optional)
+## License
 
-Custom domain support
-
-Link preview page
-
-Bulk URL shortening (CSV upload)
-
-Expiry reminder emails
-
-Dark mode
-
-Link categories
-
-Team collaboration
-
-AI-based malicious URL detection
-
-1️⃣2️⃣ MVP Scope (Minimum Viable Product)
-
-Phase 1:
-
-URL shortening
-
-Redirection
-
-SQLite storage
-
-Click tracking
-
-Basic dashboard
-
-Phase 2:
-
-Authentication
-
-Custom alias
-
-Analytics graphs
-
-QR generation
-
-Phase 3:
-
-API
-
-Deployment
-
-Admin panel
-
-1️⃣3️⃣ Testing Strategy
-
-Unit testing (pytest)
-
-API testing (Postman)
-
-Load testing
-
-Security testing
-
-Manual UI testing
-
-1️⃣4️⃣ Deployment Plan
-
-Local testing
-
-Docker containerization
-
-Deploy to cloud
-
-Configure domain
-
-Enable HTTPS
-
-Monitoring setup
-
-1️⃣5️⃣ Success Metrics
-
-Number of links created
-
-Click-through rate
-
-Daily active users
-
-System uptime
-
-API usage
-
-1️⃣6️⃣ Future Scope
-
-Mobile app
-
-Chrome extension
-
-Payment plan for premium analytics
-
-Enterprise version
-
-Blockchain-based URL integrity verification
+MIT © 2026 QuickLink
